@@ -45,8 +45,10 @@ class TurtleWidget(wx.Panel):
         for turtle_report in turtle_reports:
             if turtle_report.pen_down is True:
                 dc.SetPen(turtle_report.give_pen())
-                dc.DrawLine(from_my_pos(self.turtle.pos),
-                            from_my_pos(turtle_report.pos))
+                start = from_my_pos(self.turtle.pos)
+                end = from_my_pos(turtle_report.pos)
+                dc.DrawLine(int(round(start[0])), int(round(start[1])),
+                            int(round(end[0])), int(round(end[1])))
             if turtle_report.clear is True:
                 brush = wx.Brush("black")
                 dc.SetBackground(brush)
@@ -61,7 +63,9 @@ class TurtleWidget(wx.Panel):
         widget_size = Vector(self.GetSize())
         top_left_corner = (-BITMAP_SIZE + widget_size) / 2.0
 
-        dc.DrawBitmap(self.bitmap, *top_left_corner)
+        dc.DrawBitmap(self.bitmap,
+                      int(top_left_corner[0]),
+                      int(top_left_corner[1]))
 
         # draw the turtle
         if self.turtle.visible:
@@ -103,7 +107,10 @@ def draw_bitmap_to_dc_rotated(dc, bitmap, angle, point):
     Rotate a bitmap and write it to the supplied device context.
     """
     img = bitmap.ConvertToImage()
-    img_centre = wx.Point(img.GetWidth() / 2.0, img.GetHeight() / 2.0)
+    img_centre = wx.Point(img.GetWidth() // 2, img.GetHeight() // 2)
     img = img.Rotate(angle, img_centre, interpolating=True)
     new_point = Vector(point) - Vector(img.GetSize()) / 2
-    dc.DrawBitmap(img.ConvertToBitmap(), new_point, useMask=True)
+    dc.DrawBitmap(img.ConvertToBitmap(),
+                  int(new_point[0]),
+                  int(new_point[1]),
+                  useMask=True)
