@@ -328,7 +328,9 @@ class Shell(editwindow.EditWindow):
 
         # Assign handler for idle time.
         self.waiting = False
+        self._idle_timer = None
         self.Bind(wx.EVT_IDLE, self.OnIdle)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
 
         # Display the introductory banner information.
         self.showIntro(introText)
@@ -373,7 +375,7 @@ class Shell(editwindow.EditWindow):
 
         event.Skip()
 
-        if self.idle_block:
+        if not self or self.idle_block:
             return
 
         if self.process_shell:
@@ -397,14 +399,30 @@ class Shell(editwindow.EditWindow):
                     pass
 
         # TODO: should make the delay customizable?
-        wx.CallLater(15, self.__clear_idle_block_and_do)
+        self._idle_timer = wx.CallLater(15, self.__clear_idle_block_and_do)
         self.idle_block = True
 
     def __clear_idle_block_and_do(self):
+        self._idle_timer = None
+        if not self:
+            return
         self.idle_block = False
         event = wx.PyEvent()
         event.SetEventType(wx.wxEVT_IDLE)
-        wx.PostEvent(self, event)
+        try:
+            wx.PostEvent(self, event)
+        except RuntimeError:
+            return
+
+    def _on_destroy(self, event=None):
+        if event is not None:
+            event.Skip()
+            target = getattr(event, "GetEventObject", lambda: None)()
+            if target is not None and target is not self:
+                return
+        if self._idle_timer is not None:
+            self._idle_timer.Stop()
+            self._idle_timer = None
 
     def showIntro(self, text=''):
         """Display introductory text in the shell."""
