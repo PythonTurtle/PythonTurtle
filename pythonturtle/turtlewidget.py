@@ -30,10 +30,12 @@ class TurtleWidget(wx.Panel):
         self.Bind(wx.EVT_PAINT, self.on_paint)
         self.Bind(wx.EVT_SIZE, self.on_size)
         self.Bind(wx.EVT_IDLE, self.on_idle)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
 
         self.turtle_queue = turtle_queue
 
         self.idle_block = False
+        self._idle_timer = None
 
     def on_paint(self, e=None):
         """
@@ -78,21 +80,38 @@ class TurtleWidget(wx.Panel):
         pending turtle reports, and if there are tells the widget
         to process them.
         """
-        if self.idle_block is True:
+        if not self or self.idle_block is True:
             return
 
         if not self.turtle_queue.empty():
             self.Refresh()
 
         # TODO: should make the delay customizable?
-        wx.CallLater(30, self._clear_idle_block_and_do)
+        self._idle_timer = wx.CallLater(30, self._clear_idle_block_and_do)
         self.idle_block = True
 
     def _clear_idle_block_and_do(self):
+        self._idle_timer = None
+        if not self:
+            return
         self.idle_block = False
         event = wx.PyEvent()
         event.SetEventType(wx.wxEVT_IDLE)
-        wx.PostEvent(self, event)
+        try:
+            wx.PostEvent(self, event)
+        except RuntimeError:
+            return
+
+    def on_destroy(self, event=None):
+        """Stop pending idle timer when the widget is destroyed."""
+        if event is not None:
+            event.Skip()
+            target = getattr(event, "GetEventObject", lambda: None)()
+            if target is not None and target is not self:
+                return
+        if self._idle_timer is not None:
+            self._idle_timer.Stop()
+            self._idle_timer = None
 
     def on_size(self, e=None):
         self.Refresh()
