@@ -316,10 +316,12 @@ class Shell(editwindow.EditWindow):
         self.Bind(wx.EVT_MENU, lambda evt: self.Cut(), id=wx.ID_CUT)
         self.Bind(wx.EVT_MENU, lambda evt: self.Copy(), id=wx.ID_COPY)
         self.Bind(wx.EVT_MENU,
-                  lambda evt: self.CopyWithPrompts(), id=frame.ID_COPY_PLUS)
+                  lambda evt: self.CopyWithPrompts(),
+                  id=int(frame.ID_COPY_PLUS))
         self.Bind(wx.EVT_MENU, lambda evt: self.Paste(), id=wx.ID_PASTE)
         self.Bind(wx.EVT_MENU,
-                  lambda evt: self.PasteAndRun(), id=frame.ID_PASTE_PLUS)
+                  lambda evt: self.PasteAndRun(),
+                  id=int(frame.ID_PASTE_PLUS))
         self.Bind(wx.EVT_MENU,
                   lambda evt: self.SelectAll(), id=wx.ID_SELECTALL)
         self.Bind(wx.EVT_MENU, lambda evt: self.Clear(), id=wx.ID_CLEAR)
@@ -1489,9 +1491,9 @@ Platform: %s""" % (
 
         menu.Append(wx.ID_CUT, "Cut")
         menu.Append(wx.ID_COPY, "Copy")
-        menu.Append(frame.ID_COPY_PLUS, "Copy Plus")
+        menu.Append(int(frame.ID_COPY_PLUS), "Copy Plus")
         menu.Append(wx.ID_PASTE, "Paste")
-        menu.Append(frame.ID_PASTE_PLUS, "Paste Plus")
+        menu.Append(int(frame.ID_PASTE_PLUS), "Paste Plus")
         menu.Append(wx.ID_CLEAR, "Clear")
 
         menu.AppendSeparator()
@@ -1507,9 +1509,9 @@ Platform: %s""" % (
         id = evt.Id
         if id in (wx.ID_CUT, wx.ID_CLEAR):
             evt.Enable(self.CanCut())
-        elif id in (wx.ID_COPY, frame.ID_COPY_PLUS):
+        elif id in (wx.ID_COPY, int(frame.ID_COPY_PLUS)):
             evt.Enable(self.CanCopy())
-        elif id in (wx.ID_PASTE, frame.ID_PASTE_PLUS):
+        elif id in (wx.ID_PASTE, int(frame.ID_PASTE_PLUS)):
             evt.Enable(self.CanPaste())
         elif id == wx.ID_UNDO:
             evt.Enable(self.CanUndo())

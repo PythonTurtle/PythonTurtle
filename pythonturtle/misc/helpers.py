@@ -2,9 +2,14 @@
 Various helper functions used by PythonTurtle.
 """
 import math
+import os
 import queue
 import sys
-import pkg_resources
+
+try:
+    from importlib import resources as importlib_resources
+except ImportError:
+    importlib_resources = None
 
 import pythonturtle
 
@@ -36,20 +41,24 @@ def dump_queue(my_queue):
 def resource_filename(filename):
     """
     Absolute path for a file assumed to be in resources folder.
-
-    Should be avoided for performance reasons as of
-    https://setuptools.readthedocs.io/en/latest/setuptools.html
-    #accessing-data-files-at-runtime
     """
-    return pkg_resources.resource_filename(pythonturtle.__name__,
-                                           '/'.join(['resources', filename]))
+    if importlib_resources is not None and hasattr(
+            importlib_resources, 'files'):
+        return str(importlib_resources.files(pythonturtle).joinpath(
+            'resources', filename))
+    return os.path.join(
+        os.path.dirname(pythonturtle.__file__), 'resources', filename)
 
 
 def resource_string(filename):
     """Text from a resource file."""
-    text = pkg_resources.resource_string(pythonturtle.__name__,
-                                         '/'.join(['resources', filename]))
-    return text.decode()
+    if importlib_resources is not None and hasattr(
+            importlib_resources, 'files'):
+        text = importlib_resources.files(pythonturtle).joinpath(
+            'resources', filename).read_bytes()
+        return text.decode()
+    with open(resource_filename(filename), 'rb') as resource_file:
+        return resource_file.read().decode()
 
 
 def log(message):
