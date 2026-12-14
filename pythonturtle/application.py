@@ -84,7 +84,10 @@ class ApplicationWindow(wx.Frame):
         self.splitter.SplitHorizontally(self.turtle_widget,
                                         self.bottom_sizer_panel,
                                         -desired_shell_height)
+        self.splitter.SetMinimumPaneSize(50)
         self.splitter.SetSashGravity(1)
+        self.splitter.Bind(wx.EVT_SPLITTER_DCLICK,
+                           lambda event: event.Veto())
 
         self.sizer = wx.BoxSizer(wx.HORIZONTAL)
         self.sizer.Add(self.splitter, 1, wx.EXPAND)
